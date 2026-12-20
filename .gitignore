@@ -1,0 +1,26 @@
+# Local configuration and device data
+.env
+.env.*
+secrets.h
+g7_target.h
+ttgo_weather_private.h
+.local/
+private/
+*.pem
+*.key
+
+# Tooling and generated outputs
+.pio/
+.venv/
+.vscode/
+.cache/
+.tools/
+__pycache__/
+*.py[cod]
+src/*.ino.cpp
+*.bin
+*.elf
+*.map
+*.hex
+*.exe
+*.log

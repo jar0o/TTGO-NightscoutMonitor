@@ -1,191 +1,71 @@
 # TTGO Nightscout Monitor
 
-A simple, at-a-glance monitor for Nightscout glucose readings running on the LilyGO TTGO T-Display (ESP32, 1.14" LCD). It shows the latest glucose value, a trend arrow, and time since the last reading. Put it in a central place at home for quick checks without reaching for your phone.
+A small hallway display for the **classic LilyGO TTGO T-Display ESP32**. It shows the latest Nightscout reading, trend arrow and age in minutes. Tap the upper button to keep Nightscout on screen. Tap again to cycle through exchange rates, daylight and a two-column weather forecast.
 
-> Important: This is a hobby project, not a medical device. Do not rely on it for treatment decisions.
+[Instrukcja po polsku](docs/obsluga.md) · [Build and install](docs/build.md) · [Optional Bluetooth diagnostics](docs/bluetooth.md)
 
----
+![Five TTGO screens with both day and night views of the fourth screen](docs/screens.png)
 
-## Why
+*Illustrative screens with synthetic data. The two views of screen 4 switch automatically at sunrise and sunset.*
 
-I’m not a programmer—just a parent of a child with Type 1 Diabetes. I wanted a small display in the hallway that shows my son’s glucose levels at a glance. This project pulls data from Nightscout and renders it clearly on the TTGO T-Display.
+> This hobby display is for a quick glance. Use your regular glucose monitor for alerts and treatment decisions. All glucose readings here come from Nightscout.
 
----
+## What appears on the display
 
-## Features
+| Screen | Time on screen | Data source and refresh |
+| --- | ---: | --- |
+| 1 · Nightscout | 5 s | Latest entry from your [Nightscout](https://nightscout.github.io/) instance, checked every minute |
+| 2 · USD/PLN | 5 s | [Currency Converter Live](https://currency-converter.live/pl/api), both rates in one request every 5 minutes |
+| 3 · EUR/PLN | 5 s | Same response, shown in PLN per euro |
+| 4 · Temperature and daylight | 8 s | [OpenWeather current weather](https://openweathermap.org/api/current) every 15 minutes, with a local countdown |
+| 5 · Forecast | 5 s | [OpenWeather forecast](https://openweathermap.org/api/forecast5) every 15 minutes after the current weather request succeeds |
 
-- Large on-screen glucose value with ASCII trend arrows:
-  - `^^` DoubleUp, `^` SingleUp, `/` FortyFiveUp, `->` Flat, `\` FortyFiveDown, `v` SingleDown, `vv` DoubleDown
-- Time since last reading (in minutes)
-- Local time display (configurable timezone, defaults to Europe/Warsaw)
-- One-button brightness control (5 levels)
-- Refresh every 60 seconds
+A full rotation takes **28 seconds**. Screen changes make no network requests. Nightscout takes priority. The board skips unavailable extras and stays on Nightscout when its reading is missing, outside the display window or affected by a connection error.
 
----
+During the day, the yellow arc shows elapsed daylight. At night, the blue arc counts down to sunrise. The top row shows outdoor temperature in °C and total daylight for the local date. The arrows mark sunrise and sunset. Adjacent dates use estimates based on [NOAA solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF).
 
-## Hardware
+The forecast selects the available three-hour slots closest to **3 and 6 hours from now**. Read the actual times above the icons. `+1` means tomorrow, and the water drop shows the probability of precipitation. Times follow Polish daylight saving rules.
 
-- LilyGO TTGO T-Display ESP32 (ST7789 240×135 LCD, commonly called “1.14 inch”)
-- USB-C cable (make sure it’s a data-capable cable)
+## Buttons and Wi-Fi
 
-Pins used by this sketch:
-- Backlight (BL): GPIO 4 (PWM)
-- Button: GPIO 35 (cycles brightness)
+Hold the board horizontally with USB-C on the left. The interface and setup page use Polish labels.
 
-Power: USB-C is sufficient. Battery support is not covered in this repo.
+| Button | Tap | Hold |
+| --- | --- | --- |
+| Upper · GPIO 0 | Pin Nightscout or resume rotation | Leave released during reset to boot normally |
+| Lower · GPIO 35 | Cycle through five brightness levels | Hold for 5 seconds to open or cancel Wi-Fi setup |
 
----
+1. [Build and install the firmware](docs/build.md) with your own read-only Nightscout settings. Leave the Wi-Fi fields blank to configure the first network from a phone.
+2. Hold the lower button for 5 seconds. Scan the Wi-Fi QR code on the display. Stay connected to the temporary network even if your phone reports no internet.
+3. If the page does not open, visit [192.168.4.1](http://192.168.4.1/). Select a 2.4 GHz WPA2-Personal network, enter the password and optionally add its Polish postal code. Press **Zapisz**.
+4. Watch the display for **Zapisano!**. For new credentials, the board checks Wi-Fi, time synchronization and Nightscout before saving. The phone can disconnect.
 
-## Getting Started
+The board remembers up to ten networks and the brightness setting. New profiles go first. Adding an eleventh replaces the oldest. Setup closes after three minutes or seven seconds after success. Networks requiring browser sign-in are unsupported.
 
-### 1) Arduino IDE + ESP32 core
+**Change the location without entering the password again.** Choose a saved network, leave its password blank and enter five digits with or without a hyphen. To disable weather, tick **Usuń kod**. A blank postal code keeps the previous setting. Editing an existing location works offline. The board looks up the code when online. Networks sharing the same SSID share a location.
 
-- Install Arduino IDE:
-  - https://www.arduino.cc/en/software
+## Reading the status indicators
 
-- Install the ESP32 core:
-  - Arduino IDE → File → Preferences → “Additional Boards Manager URLs” add:
-    ```
-    https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
-    ```
-  - Tools → Board → Boards Manager → Search “ESP32” → Install
+| Indicator | Meaning |
+| --- | --- |
+| `NS` | Nightscout is pinned. Tap the upper button to resume. |
+| `!` | The last Nightscout value remains visible during a connection problem. Check its age. |
+| `--` / `20+` | The displayed age has exceeded 20 whole minutes. The value and arrow are hidden. |
+| `OPOZN.` | The quote is delayed or more than six minutes old. The timestamp is the observation time in Poland. |
+| `BLAD` on a currency screen | The refresh failed. The last valid rates remain in memory. |
+| `Sprawdz kod` | OpenWeather could not find the postal code. Correct it in Wi-Fi setup. |
 
-- Recommended ESP32 core version: 2.0.17
-  - There is a known compile/display issue with some versions; 2.0.17 is confirmed working.
-  - Related discussion: https://github.com/Bodmer/TFT_eSPI/issues/3346
+Exchange rates are indicative and may stay unchanged over weekends. Weather requires an OpenWeather key and a postal code. Weather and forecast data expire after an hour.
 
-### 2) Required libraries
+## Privacy and project files
 
-Install these from Sketch → Include Library → Manage Libraries:
+Keep private headers, firmware images and flash backups out of Git. Anyone with physical access to unencrypted flash could recover stored credentials. The setup page and serial status logs omit API keys and glucose values. The phone joins a temporary password-protected network. Its QR code contains the setup credentials only.
 
-- TFT_eSPI by Bodmer
-- ArduinoJson by Benoit Blanchon
-- ezTime by Rop Gonggrijp
-
-### 3) Configure TFT_eSPI for TTGO T-Display
-
-- Find `User_Setup_Select.h` inside your Arduino libraries folder. Example:
-  - macOS: `~/Documents/Arduino/libraries/TFT_eSPI/User_Setup_Select.h`
-  - Windows: `Documents\Arduino\libraries\TFT_eSPI\User_Setup_Select.h`
-
-- Edit:
-  - Comment out:
-    ```cpp
-    // #include <User_Setup.h>
-    ```
-  - Un-comment:
-    ```cpp
-    #include <User_Setups/Setup25_TTGO_T_Display.h>
-    ```
-
-Save the file.
-
-### 4) Nightscout URL + token
-
-You need your Nightscout endpoint plus a token with at least read access. Example:
-```
-https://YOUR-SITE.herokuapp.com/api/v1/entries.json?token=YOUR-TOKEN
-```
-
-This repo uses a `secrets.h` file (not committed) to keep credentials private.
-
-- Copy `include/secrets.example.h` to `include/secrets.h`
-- Fill in:
-  - `WIFI_SSID`, `WIFI_PASS`
-  - `NIGHTSCOUT_URL` (full URL including token)
-
-### 5) Board and Port
-
-- Tools → Board → “ESP32 Dev Module” (or a specific TTGO T-Display board if available in your core)
-- Tools → Port → Select the correct COM/tty
-- Recommended settings:
-  - Upload Speed: 921600 (or 115200 if unstable)
-  - Flash Frequency: 80 MHz
-  - Flash Size: 4MB
-  - Partition Scheme: Default or “Huge APP” (either works for this sketch)
-
-### 6) Upload
-
-- Open `src/main.ino`
-- Click “Upload” in Arduino IDE
-- The display should initialize and update every 60 seconds
-
----
-
-## What You’ll See
-
-- Large glucose value on the left, trend arrow on the right
-- Bottom line: local time and “X min” since the last reading (capped at “20+min”)
-- Press the Button (GPIO 35) to cycle brightness (5 levels)
-
----
-
-## Configuration
-
-- Timezone: Change `myTZ.setLocation("Europe/Warsaw")` to your TZ
-  - Valid TZ names: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-
-- Refresh interval: Adjust `delay(60000);` in `loop()` (milliseconds)
-
-- ASCII trend arrows:
-  - Mapped from Dexcom direction strings: `DoubleUp`, `SingleUp`, `FortyFiveUp`, `Flat`, `FortyFiveDown`, `SingleDown`, `DoubleDown`, `NotComputable`, `RateOutOfRange`
-
----
-
-## Troubleshooting
-
-- Board not detected:
-  - Try a different USB-C cable (ensure it supports data)
-  - Install CP210x / CH34x drivers (Windows/macOS)
-- Display stays blank:
-  - Confirm TFT_eSPI setup uses `Setup25_TTGO_T_Display.h`
-  - Use ESP32 core 2.0.17
-- No time / timezone wrong:
-  - `ezTime` syncs via NTP after Wi‑Fi connects; ensure internet access
-  - Set the correct timezone identifier
-- Nightscout fetch fails:
-  - Test your URL in a browser first
-  - Ensure token permissions are correct
-  - Verify your instance supports `/api/v1/entries.json`
-- JSON parse issues:
-  - Nightscout responses can vary; ensure the first element contains `sgv`, `direction`, and `mills`
-
----
-
-## Security
-
-- Do not commit `include/secrets.h`
-- Use the provided `.gitignore`
-- Treat Nightscout tokens like passwords
-
----
-
-## Roadmap / Ideas
-
-- Wi‑Fi Manager (captive portal) to configure networks without recompiling
-- Dexcom Share login (where permitted; mind the terms of service)
-- OTA updates
-- Low battery indicator (if battery/charger board is used)
-- Enhanced UI themes (colors, fonts, icons)
-
----
-
-## Credits
-
-- LilyGO TTGO T-Display: https://github.com/Xinyuan-LilyGO/TTGO-T-Display
-- Nightscout: https://nightscout.github.io/
-- TFT_eSPI: https://github.com/Bodmer/TFT_eSPI
-- ezTime: https://github.com/ropg/ezTime
-- ArduinoJson: https://arduinojson.org/
-
----
-
-## Disclaimer
-
-This project is provided “as is” with no warranties. It is not a medical device and should not be used as the basis for therapy decisions. Always follow your healthcare provider’s guidance.
-
----
+- [Firmware entry point](src/main.ino) manages Wi-Fi, setup and the display cycle.
+- [Headers](include/) contain the display, data clients, controls and configuration examples.
+- [Build instructions](docs/build.md) cover hardware, credentials, offline tests and troubleshooting.
+- [Bluetooth diagnostics](docs/bluetooth.md) describe an optional passive signal test. The normal firmware leaves Bluetooth off.
 
 ## License
 
-MIT — see LICENSE for details.
+MIT
