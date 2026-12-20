@@ -18,6 +18,19 @@ int main() {
     pair=f.select(t+1900);
     assert(pair && pair[0].timestamp==t+18000 && pair[1].probability==100 && !pair[1].night);
     assert(!f.select(t+3601));
+    const unsigned icons[] = {1, 2, 3, 4, 9, 10, 11, 13, 50};
+    const char suffixes[] = {'d', 'n'};
+    for (unsigned icon : icons) {
+        for (char suffix : suffixes) {
+            char code[4];
+            snprintf(code, sizeof(code), "%02u%c", icon, suffix);
+            doc["list"][0]["weather"][0]["icon"] = code;
+            assert(parseForecast(doc.as<JsonObjectConst>(),t,f));
+            pair=f.select(t);
+            assert(pair && pair[0].icon==icon && pair[0].night==(suffix=='n'));
+        }
+    }
+    puts("PASS all 18 OpenWeather forecast icon codes");
     doc["list"][1].remove("pop");
     assert(!parseForecast(doc.as<JsonObjectConst>(),t,f));
     assert(f.select(t) && f.select(t)[1].probability==27);

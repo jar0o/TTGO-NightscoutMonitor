@@ -25,6 +25,7 @@ class Panel {
     bool qrVisible = false;
     bool levelVisible = false;
     uint32_t levelAt = 0;
+    time_t skyRefreshAt = 0;
     uint8_t level = DEFAULT_LEVEL;
 
     void text(const String &line, int x, int y, int size, uint16_t color) {
@@ -123,8 +124,9 @@ public:
         if (levelVisible && !elapsed(millis(), levelAt, 1500)) return notice("Pogoda", "");
         levelVisible = false;
         const time_t now = time(nullptr);
-        const String key = String(uint32_t(now)/60) + "/" + String(w.measured);
-        if (lastTitle == "sky" && lastDetail == key) return;
+        const String key = String(w.measured);
+        if (lastTitle == "sky" && lastDetail == key &&
+            now < skyRefreshAt && skyRefreshAt - now <= 60) return;
         struct tm local;
         localtime_r(&now, &local);
         Sky sky = {};
@@ -138,6 +140,7 @@ public:
         strftime(endLabel, sizeof(endLabel), "%H:%M", &local);
         qrVisible = false;
         drawSky(screen, sky, beginLabel, endLabel);
+        skyRefreshAt = sky.nextTick();
         lastTitle = "sky";
         lastDetail = key;
     }

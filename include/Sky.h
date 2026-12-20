@@ -25,6 +25,9 @@ struct Sky {
     int16_t temperature;
     uint32_t start, finish;
     unsigned duration, counter, progress;
+
+    // Tick on the event's second of the minute, including sunrise or sunset itself.
+    uint32_t nextTick() const { return finish - (counter - 1) * 60; }
 };
 
 inline bool skyAt(const Weather &w, uint32_t now, int dayIndex, int32_t offset,
@@ -45,8 +48,9 @@ inline bool skyAt(const Weather &w, uint32_t now, int dayIndex, int32_t offset,
     const uint32_t start = day ? rise : event(false, now < rise ? -1 : 0);
     const uint32_t finish = day ? set : event(true, now < rise ? 0 : 1);
     if (now < start || finish <= now || set <= rise) return false;
+    // Round up the time left so the last seconds never read 0h00.
     out = {day, w.tenths, start, finish, unsigned((set - rise + 30) / 60),
-           unsigned(day ? now/60 - rise/60 : (finish/60 > now/60 ? finish/60 - now/60 : 1)),
+           unsigned((finish - now + 59) / 60),
            unsigned((now - start) * 1000UL / (finish - start))};
     return true;
 }
@@ -102,15 +106,8 @@ void drawSky(Canvas &c, const Sky &v, const char *beginLabel, const char *endLab
                 if (i || j) c.fillCircle(mark+i*(j?7:10), markerY+j*(i?7:10), 1, gold);
     } else c.fillCircle(mark+3, markerY-3, 6, black);
 
-    if (v.day) {
-        printAt(85, 65, "MINELO", 2, accent);
-        c.drawLine(128, 79, 125, 81, accent);
-        c.drawLine(125, 81, 129, 81, accent);
-        c.drawLine(131, 74, 139, 69, accent);
-    } else {
-        printAt(67, 65, "WSCHOD ZA", 2, accent);
-        c.drawLine(119, 63, 123, 60, accent);
-    }
+    printAt(67, 65, v.day ? "ZACHOD ZA" : "WSCHOD ZA", 2, accent);
+    c.drawLine(119, 63, 123, 60, accent); // acute accent over O
     snprintf(buf, sizeof(buf), "%uh%02u", v.counter/60, v.counter%60);
     printAt(121 - int(strlen(buf))*9, 86, buf, 3, white);
     auto eventLabel = [&](int x, bool up, const char *t) {

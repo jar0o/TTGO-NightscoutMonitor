@@ -34,7 +34,7 @@ Run the four offline C++ test programs after this build. The runner uses a C++11
 .\.venv\Scripts\python.exe scripts\test.py
 ```
 
-The tests cover button timing, saved networks, postal codes, the five-screen sequence, currency conversion, sunrise and sunset boundaries, missing weather fields and selection of forecast slots. They use synthetic inputs and make no network requests.
+The tests cover button timing, saved networks, postal codes, the five-screen sequence, currency conversion, sunrise and sunset countdowns, missing weather fields, all 18 OpenWeather icon codes and selection of forecast slots. They use synthetic inputs and make no network requests.
 
 ## 2. Configure a standalone checkout
 

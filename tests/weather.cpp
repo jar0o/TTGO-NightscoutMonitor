@@ -46,11 +46,17 @@ int main() {
     auto frame = [&](uint32_t t, int doy=353, int offset=3600) {
         assert(skyAt(w,t,doy,offset,52.22,20.98,v));
         assert(v.start<=t && t<v.finish && v.progress<1000);
+        assert(v.nextTick()>t && v.nextTick()<=t+60 && v.nextTick()<=v.finish);
     };
-    frame(w.rise-1); assert(!v.day && v.counter==1);
-    frame(w.rise); assert(v.day && v.counter==0 && v.duration==462);
-    frame(w.rise+208*60); assert(v.day && v.counter==208);
-    frame(w.set-1); assert(v.day);
+    frame(w.rise-1); assert(!v.day && v.counter==1 && v.nextTick()==w.rise);
+    frame(w.rise); assert(v.day && v.counter==462 && v.duration==462 && v.progress==0);
+    frame(w.rise+208*60); assert(v.day && v.counter==254 && v.progress==450);
+    frame(w.set-1); assert(v.day && v.counter==1 && v.nextTick()==w.set);
+    // A real sunset rarely falls on a whole minute.
+    w.set += 37;
+    frame(w.set-61); assert(v.counter==2 && v.nextTick()==w.set-60);
+    frame(w.set-60); assert(v.counter==1 && v.nextTick()==w.set);
+    frame(w.set-1); assert(v.day && v.counter==1 && v.progress==999);
     frame(w.set); assert(!v.day && v.start==w.set && v.finish>w.rise+86000);
     uint32_t tomorrow=v.finish;
     frame(1797724800+23*3600+2,354); assert(!v.day && v.finish==tomorrow);

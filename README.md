@@ -22,9 +22,11 @@ A small hallway display for the **classic LilyGO TTGO T-Display ESP32**. It show
 
 A full rotation takes **28 seconds**. Screen changes make no network requests. Nightscout takes priority. The board skips unavailable extras and stays on Nightscout when its reading is missing, outside the display window or affected by a connection error.
 
-During the day, the yellow arc shows elapsed daylight. At night, the blue arc counts down to sunrise. The top row shows outdoor temperature in °C and total daylight for the local date. The arrows mark sunrise and sunset. Adjacent dates use estimates based on [NOAA solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF).
+Screen 4 counts down to **sunset** (`ZACHÓD ZA`) during the day and **sunrise** (`WSCHÓD ZA`) at night. The yellow arc tracks the progress of the day and the blue arc tracks the night. The top row shows outdoor temperature in °C and total daylight for the local date. The arrows mark sunrise and sunset. Adjacent dates use estimates based on [NOAA solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF).
 
 The forecast selects the available three-hour slots closest to **3 and 6 hours from now**. Read the actual times above the icons. `+1` means tomorrow, and the water drop shows the probability of precipitation. Times follow Polish daylight saving rules.
+
+The board draws all [18 OpenWeather icon codes](https://openweathermap.org/api/weather-conditions) locally. Clear skies, a few clouds and rain use a sun or moon to distinguish day from night. The other six conditions use the same symbol at both times.
 
 ## Buttons and Wi-Fi
 

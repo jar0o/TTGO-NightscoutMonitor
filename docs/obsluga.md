@@ -13,7 +13,7 @@ Połóż ekran poziomo, z portem USB-C po lewej. **Górny przycisk** zatrzymuje 
 | 1 · Nightscout | Ostatni pomiar, strzałka trendu, zegar i wiek pomiaru w minutach | 5 s |
 | 2 · USD/PLN | Wartość dolara w złotych i czas notowania | 5 s |
 | 3 · EUR/PLN | Wartość euro w złotych i czas notowania | 5 s |
-| 4 · Temperatura i długość dnia | Żółty łuk pokazuje, ile dnia minęło. Po zmroku niebieski łuk pokazuje postęp nocy, a licznik odmierza czas do wschodu. Strzałka w górę oznacza wschód, w dół zachód. | 8 s |
+| 4 · Temperatura i długość dnia | Licznik pokazuje czas do zachodu słońca (**ZACHÓD ZA**), a po zmroku do wschodu (**WSCHÓD ZA**). Żółty łuk pokazuje, ile dnia minęło, a niebieski, ile nocy. Strzałka w górę oznacza wschód, w dół zachód. | 8 s |
 | 5 · Prognoza | Dwa terminy najbliższe 3 i 6 godzinom od teraz. Nad ikoną jest godzina, niżej temperatura w °C. Kropla z procentem oznacza szansę opadów. Symbol `+1` oznacza jutro. | 5 s |
 
 Pełny cykl trwa 28 sekund. Nightscout jest sprawdzany co minutę, oba kursy razem co 5 minut, a pogoda i prognoza co 15 minut. Kolejne przełączenie ekranu nie pobiera danych. Godziny są podane według czasu polskiego. Wschód następnego dnia jest przybliżony.
